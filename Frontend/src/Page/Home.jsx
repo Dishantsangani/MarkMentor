@@ -4,130 +4,25 @@ import axios from "axios";
 
 const BACKENDPORT = import.meta.env.VITE_BACKEND_PORT || "http://localhost:8080";
 
-// Fallback sample data for demo preview
-const SAMPLE_STATS = {
-  totalStudents: 48,
-  totalTeachers: 12,
-  totalExams: 6,
-  totalHomework: 14,
-  totalFees: 52400,
-  attendancePercentage: 96,
-  standardDistribution: [
-    { standard: 1, count: 4 },
-    { standard: 2, count: 5 },
-    { standard: 3, count: 3 },
-    { standard: 4, count: 6 },
-    { standard: 5, count: 4 },
-    { standard: 6, count: 5 },
-    { standard: 7, count: 4 },
-    { standard: 8, count: 3 },
-    { standard: 9, count: 5 },
-    { standard: 10, count: 4 },
-    { standard: 11, count: 3 },
-    { standard: 12, count: 2 },
-  ],
-  recentStudents: [
-    {
-      _id: "s1",
-      firstname: "Aarav",
-      surname: "Patel",
-      rollno: 101,
-      standard: 10,
-      grno: "GR-8901",
-      subject: ["Math", "Science", "English"],
-    },
-    {
-      _id: "s2",
-      firstname: "Diya",
-      surname: "Sharma",
-      rollno: 102,
-      standard: 9,
-      grno: "GR-8902",
-      subject: ["Math", "English", "History"],
-    },
-    {
-      _id: "s3",
-      firstname: "Kabir",
-      surname: "Verma",
-      rollno: 103,
-      standard: 11,
-      grno: "GR-8903",
-      subject: ["Physics", "Chemistry", "Math"],
-    },
-    {
-      _id: "s4",
-      firstname: "Ananya",
-      surname: "Mehta",
-      rollno: 104,
-      standard: 12,
-      grno: "GR-8904",
-      subject: ["Biology", "Chemistry", "English"],
-    },
-    {
-      _id: "s5",
-      firstname: "Rohan",
-      surname: "Joshi",
-      rollno: 105,
-      standard: 8,
-      grno: "GR-8905",
-      subject: ["Science", "Math", "History"],
-    },
-  ],
-  upcomingExams: [
-    {
-      examName: "Mid-Term Mathematics",
-      subject: "Math",
-      standard: 10,
-      date: "2026-12-05",
-      time: "09:30 AM",
-      totalMarks: 100,
-      description: "Chapters 1 to 6 - Algebra and Geometry",
-    },
-    {
-      examName: "Science Practical Exam",
-      subject: "Science",
-      standard: 9,
-      date: "2026-12-08",
-      time: "11:00 AM",
-      totalMarks: 50,
-      description: "Physics Lab & Chemistry titrations",
-    },
-    {
-      examName: "English Literature Quarterly",
-      subject: "English",
-      standard: 11,
-      date: "2026-12-12",
-      time: "10:00 AM",
-      totalMarks: 80,
-      description: "Poetry, Prose, and Essay Writing",
-    },
-  ],
-  recentHomework: [
-    {
-      subject: "Math",
-      standard: 10,
-      date: "2026-11-23",
-      question: "Solve quadratic exercises 4.2 questions 1 to 10 in notebook.",
-    },
-    {
-      subject: "Science",
-      standard: 9,
-      date: "2026-11-24",
-      question: "Draw and label human eye diagram with working mechanism.",
-    },
-    {
-      subject: "English",
-      standard: 11,
-      date: "2026-11-25",
-      question: "Write a 250-word book review of the assigned novel.",
-    },
-  ],
+const EMPTY_STATS = {
+  totalStudents: 0,
+  totalTeachers: 0,
+  totalExams: 0,
+  totalHomework: 0,
+  totalFees: 0,
+  attendancePercentage: 0,
+  standardDistribution: Array.from({ length: 12 }, (_, i) => ({
+    standard: i + 1,
+    count: 0,
+  })),
+  recentStudents: [],
+  upcomingExams: [],
+  recentHomework: [],
 };
 
 function Home() {
-  const [stats, setStats] = useState(null);
+  const [stats, setStats] = useState(EMPTY_STATS);
   const [loading, setLoading] = useState(true);
-  const [useDemoMode, setUseDemoMode] = useState(false);
 
   const fetchDashboardStats = async () => {
     setLoading(true);
@@ -150,7 +45,7 @@ function Home() {
     fetchDashboardStats();
   }, []);
 
-  const currentStats = useDemoMode ? SAMPLE_STATS : (stats || SAMPLE_STATS);
+  const currentStats = stats || EMPTY_STATS;
 
   const todayFormatted = new Intl.DateTimeFormat("en-US", {
     weekday: "long",
@@ -187,88 +82,29 @@ function Home() {
             </p>
           </div>
 
-          {/* Action buttons & mode toggle */}
-          <div className="flex items-center flex-wrap gap-2.5 sm:gap-3">
-            {/* Live DB / Demo Switcher */}
-            <div className="flex items-center bg-gray-100 p-1 rounded-xl text-xs font-medium border border-gray-200">
-              <button
-                type="button"
-                onClick={() => setUseDemoMode(false)}
-                className={`px-3 py-1.5 rounded-lg transition-all ${
-                  !useDemoMode
-                    ? "bg-white text-gray-800 shadow-xs font-bold"
-                    : "text-gray-500 hover:text-gray-700"
-                }`}
-              >
-                Live DB
-              </button>
-              <button
-                type="button"
-                onClick={() => setUseDemoMode(true)}
-                className={`px-3 py-1.5 rounded-lg transition-all ${
-                  useDemoMode
-                    ? "bg-[#509CDB] text-white shadow-xs font-bold"
-                    : "text-gray-500 hover:text-gray-700"
-                }`}
-              >
-                Demo View
-              </button>
+          {/* Institutional Status & Admin Profile */}
+          <div className="flex items-center gap-3">
+            {/* Academic Session & System Status */}
+            <div className="hidden sm:flex flex-col items-end px-3.5 py-1.5 bg-gray-50 border border-gray-200/70 rounded-xl text-right">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-gray-700">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span>Live System Online</span>
+              </div>
+              <span className="text-[11px] text-gray-400 font-medium">Session: 2025 – 2026</span>
             </div>
 
-            {/* Refresh Button */}
-            <button
-              onClick={fetchDashboardStats}
-              disabled={loading}
-              className="flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 shadow-xs transition-all disabled:opacity-50"
-            >
-              <svg
-                className={`w-4 h-4 text-gray-600 ${loading ? "animate-spin" : ""}`}
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                />
-              </svg>
-              Refresh
-            </button>
-
-            {/* Quick Add Student Button */}
-            <Link
-              to="/student"
-              className="flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-[#509CDB] hover:bg-[#4186c2] rounded-xl shadow-xs transition-all"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
-              </svg>
-              Add Student
-            </Link>
+            {/* Administrator Profile Card */}
+            <div className="flex items-center gap-2.5 p-1.5 pr-4 bg-gray-50 border border-gray-200/70 rounded-2xl shadow-2xs">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#152259] to-[#509CDB] flex items-center justify-center text-white font-bold text-xs shadow-xs">
+                AD
+              </div>
+              <div className="flex flex-col text-left">
+                <span className="text-xs font-bold text-gray-800 leading-tight">Admin Portal</span>
+                <span className="text-[10px] font-semibold text-[#509CDB] leading-tight">Super Admin</span>
+              </div>
+            </div>
           </div>
         </div>
-
-        {/* Informational banner when demo mode is active */}
-        {useDemoMode && (
-          <div className="mt-4 flex items-center justify-between px-3.5 py-2 bg-blue-50/90 border border-blue-200 text-blue-900 rounded-xl text-xs">
-            <div className="flex items-center gap-2">
-              <svg className="w-4 h-4 text-[#509CDB] shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
-              </svg>
-              <span>
-                <strong>Demo Preview Active:</strong> Displaying realistic institution metrics. Switch to <em>"Live DB"</em> to see exact records from your database.
-              </span>
-            </div>
-            <button
-              onClick={() => setUseDemoMode(false)}
-              className="underline font-semibold ml-2 text-blue-700 hover:text-blue-900 shrink-0"
-            >
-              Switch to Live DB
-            </button>
-          </div>
-        )}
       </div>
 
       {/* KPI Stats Cards Grid (Always prominent at the top) */}
