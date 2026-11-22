@@ -21,6 +21,18 @@ function Salary() {
     }));
   };
 
+  const fetchSalaries = () => {
+    axios
+      .get(`${BACKENDPORT}/auth/getalltechersalary`)
+      .then((res) => {
+        const allSalaries = res.data.flatMap(
+          (student) => student.techerssalary || []
+        );
+        setSalaryList(allSalaries);
+      })
+      .catch((err) => console.log("Api Error", err));
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     axios
@@ -32,6 +44,7 @@ function Salary() {
           text: "New Teacher Add Successfully.",
           icon: "success",
         });
+        fetchSalaries();
       })
       .catch((error) => {
         console.log("Posted Data Error", error);
@@ -52,17 +65,8 @@ function Salary() {
   };
 
   useEffect(() => {
-    axios
-      .get(`${BACKENDPORT}/auth/getalltechersalary`)
-      .then((res) => {
-        const allSalaries = res.data.flatMap(
-          (student) => student.techerssalary || []
-        );
-        setSalaryList(allSalaries);
-      })
-
-      .catch((err) => console.log("Api Error", err));
-  }, [salaryList]);
+    fetchSalaries();
+  }, []);
 
   return (
     <>

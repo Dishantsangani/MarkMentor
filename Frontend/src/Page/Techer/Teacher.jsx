@@ -28,6 +28,16 @@ function Teacher() {
     }));
   };
 
+  const fetchTeachers = () => {
+    axios
+      .get(`${BACKENDPORT}/auth/getalltecher`)
+      .then((res) => {
+        const allTechers = res.data.flatMap((item) => item.techer || []);
+        setTecherdata(allTechers);
+      })
+      .catch((err) => console.log(err));
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     toggleModal();
@@ -40,6 +50,7 @@ function Teacher() {
           text: "New Teacher Add Successfully.",
           icon: "success",
         });
+        fetchTeachers();
       })
       .catch((error) => {
         console.log(error);
@@ -52,15 +63,8 @@ function Teacher() {
   };
 
   useEffect(() => {
-    axios
-      .get(`${BACKENDPORT}/auth/getalltecher`)
-      .then((res) => {
-        console.log("API Response:", res.data);
-        const allTechers = res.data.flatMap((item) => item.techer);
-        setTecherdata(allTechers);
-      })
-      .catch((err) => console.log(err));
-  }, [techerdata]);
+    fetchTeachers();
+  }, []);
 
   const filteredTeachers = techerdata.filter((item) =>
     `${item.techername} ${item.subject} ${item.standard} ${item.email}`
